@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Lead {
+  id            String   @id @default(cuid())
+  name          String
+  email         String
+  businessType  String   @map("business_type")
+  website       String
+  monthlyRevenue String? @map("monthly_revenue")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  audits Audit[]
+
+  @@index([email])
+  @@map("leads")
+}
+
+model Audit {
+  id              String   @id @default(cuid())
+  url             String
+  leadId          String?  @map("lead_id")
+  overallScore    Float    @map("overall_score")
+  seoScore        Float    @map("seo_score")
+  performanceScore Float   @map("performance_score")
+  uxScore         Float    @map("ux_score")
+  accessibilityScore Float @map("accessibility_score")
+  conversionScore Float    @map("conversion_score")
+  rawResults      Json     @map("raw_results")
+  recommendations Json
+  status          String   @default("completed")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  lead Lead? @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  @@index([url])
+  @@index([leadId])
+  @@map("audits")
+}
